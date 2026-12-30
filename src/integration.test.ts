@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import { quoted, runAppleScript } from "./osascript.ts";
 import { registerCalendarTools } from "./calendar.tools.ts";
+import { registerContactsTools } from "./contacts.tools.ts";
 import { registerNotesTools } from "./notes.tools.ts";
 import { registerRemindersTools } from "./reminders.tools.ts";
 
@@ -22,6 +23,7 @@ function buildHandlers(): Map<string, Handler> {
   } as any;
 
   registerCalendarTools(captureServer);
+  registerContactsTools(captureServer);
   registerNotesTools(captureServer);
   registerRemindersTools(captureServer);
   return handlers;
@@ -142,6 +144,39 @@ end tell`,
 
   const [title, location, notes, allDay, start, end] = raw.split("\n");
   return { title, location, notes, allDay, start, end };
+}
+
+async function takeContact(id: string) {
+  const raw = await runAppleScript(
+    `ObjC.import("Contacts");
+const store = $.CNContactStore.alloc.init;
+const keys = $(["givenName", "familyName", "phoneNumbers", "emailAddresses", "postalAddresses"]);
+const contact = store.unifiedContactWithIdentifierKeysToFetchError(${JSON.stringify(id)}, keys, $());
+const values = (labeled) => ObjC.unwrap(labeled).map((entry) => entry.value);
+const address = values(contact.postalAddresses)[0];
+
+const details = JSON.stringify({
+  firstName: ObjC.unwrap(contact.givenName),
+  lastName: ObjC.unwrap(contact.familyName),
+  phones: values(contact.phoneNumbers).map((phone) => ObjC.unwrap(phone.stringValue)),
+  emails: values(contact.emailAddresses).map((email) => ObjC.unwrap(email)),
+  address: {
+    street: ObjC.unwrap(address.street),
+    city: ObjC.unwrap(address.city),
+    state: ObjC.unwrap(address.state),
+    postalCode: ObjC.unwrap(address.postalCode),
+    country: ObjC.unwrap(address.country),
+  },
+});
+
+const request = $.CNSaveRequest.alloc.init;
+request.deleteContact(contact.mutableCopy);
+if (!store.executeSaveRequestError(request, $())) throw new Error("Could not delete the contact.");
+details;`,
+    { timeoutMs: 60_000, language: "JavaScript" },
+  );
+
+  return JSON.parse(raw);
 }
 
 async function call(
@@ -849,4 +884,27 @@ end tell`);
       expect(event.end).toBe("2027-3-10 34200");
     });
   }, 180_000);
+});
+
+describeIntegration("contacts tools", () => {
+  test("contacts_create saves the name, phones, emails and address", async () => {
+    const input = {
+      firstName: uniqueName("contact"),
+      lastName: 'Ñandú "Test"',
+      phones: ["+54 9 11 5555 0100", "555-0101"],
+      emails: ["contact@example.com"],
+      address: {
+        street: "Calle Falsa 123",
+        city: "Villa Urquiza",
+        state: "Capital Federal",
+        postalCode: "C1430",
+        country: "Argentina",
+      },
+    };
+
+    const reply = await call(buildHandlers(), "contacts_create", input);
+    const contact = await takeContact(createdId(reply, /[^\s)]+/));
+
+    expect(contact).toEqual(input);
+  }, 120_000);
 });

@@ -1,7 +1,7 @@
 {
   "name": "apple-mcp",
   "version": "1.7.1",
-  "description": "MCP server for Apple Reminders, Notes, and Calendar via AppleScript",
+  "description": "MCP server for Apple Reminders, Notes, Calendar, and Contacts via AppleScript",
   "type": "module",
   "main": "src/index.ts",
   "bin": {

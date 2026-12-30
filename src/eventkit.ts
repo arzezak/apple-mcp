@@ -1,3 +1,4 @@
+import { accessStatements } from "./access.ts";
 import { SLOW_QUERY_TIMEOUT_MS, type RunScript } from "./osascript.ts";
 
 const ENTITIES = {
@@ -15,25 +16,16 @@ const ENTITIES = {
   },
 } as const;
 
-// The bridge returns the authorization status as a string, hence Number().
-// The access request's completion callback never fires under osascript, so
-// the status is polled.
 export function eventStoreStatements(entity: keyof typeof ENTITIES): string {
   const { type, request, denied } = ENTITIES[entity];
 
   return `ObjC.import("EventKit");
 const store = $.EKEventStore.alloc.init;
-const status = () => Number($.EKEventStore.authorizationStatusForEntityType(${type}));
-
-if (status() === 0) {
-  store.${request}(() => {});
-  const deadline = Date.now() + 45000;
-
-  while (status() === 0 && Date.now() < deadline)
-    $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(0.2));
-}
-
-if (status() !== 3) throw new Error(${JSON.stringify(denied)});`;
+${accessStatements({
+  status: `$.EKEventStore.authorizationStatusForEntityType(${type})`,
+  request: `store.${request}(() => {})`,
+  denied,
+})}`;
 }
 
 export type EventRecord = {

@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { registerRemindersTools } from "./reminders.tools.ts";
 import { registerNotesTools } from "./notes.tools.ts";
 import { registerCalendarTools } from "./calendar.tools.ts";
+import { registerContactsTools } from "./contacts.tools.ts";
 import pkg from "../package.json" with { type: "json" };
 
 const server = new McpServer({
@@ -15,6 +16,7 @@ const server = new McpServer({
 registerRemindersTools(server);
 registerNotesTools(server);
 registerCalendarTools(server);
+registerContactsTools(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
