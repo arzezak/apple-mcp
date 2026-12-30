@@ -4,7 +4,7 @@ MCP server for Apple Reminders, Notes, Calendar, and Contacts via AppleScript.
 
 Requires [Bun](https://bun.sh) and macOS.
 
-## Tools (22 total)
+## Tools (23 total)
 
 **Reminders:** `reminders_list_lists`, `reminders_list`, `reminders_create`, `reminders_update`, `reminders_complete`, `reminders_delete`, `reminders_search`
 
@@ -12,9 +12,9 @@ Requires [Bun](https://bun.sh) and macOS.
 
 **Calendar:** `calendar_list_calendars`, `calendar_list_events`, `calendar_create_event`, `calendar_update_event`, `calendar_search_events`, `calendar_delete_event`
 
-**Contacts:** `contacts_create`
+**Contacts:** `contacts_create`, `contacts_search`
 
-`contacts_create` saves to the default account in Contacts and returns the new contact's id.
+`contacts_create` saves to the default account in Contacts and returns the new contact's id. `contacts_search` finds contacts by name and ends each line with the id.
 
 `reminders_create` and `calendar_create_event` return the new item's id, and `reminders_list`, `reminders_search`, `calendar_list_events` and `calendar_search_events` end each line with it. `reminders_update`, `reminders_complete`, `reminders_delete`, `calendar_update_event` and `calendar_delete_event` accept that `id` in place of `name` or `title`.
 
@@ -94,4 +94,4 @@ Replace `/FULL/PATH/TO/` with the actual path.
 
 On first use, macOS will prompt you to allow automation access for Terminal (or whatever app runs the server) to control Reminders, Notes, and Calendar. Grant this in **System Settings > Privacy & Security > Automation**.
 
-`contacts_create` uses the Contacts framework and prompts separately, under **System Settings > Privacy & Security > Contacts**.
+The contacts tools use the Contacts framework and prompt separately, under **System Settings > Privacy & Security > Contacts**.

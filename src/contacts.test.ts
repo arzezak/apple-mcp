@@ -55,3 +55,29 @@ describe("contacts.create", () => {
     expect(scripts[0]).toContain('contact.givenName = "Ada \\"A\\" \\\\"');
   });
 });
+
+describe("contacts.search", () => {
+  test("returns one line per contact", async () => {
+    const { run, scripts, languages } = recordingRun(
+      JSON.stringify([
+        {
+          name: "Ada Lovelace",
+          phones: ["+54 9 11 5555 0100", "555-0101"],
+          emails: ["ada@example.com"],
+          id: ID,
+        },
+        { name: "Ada Byron", phones: [], emails: [], id: "OTHER:ABPerson" },
+      ]),
+    );
+
+    const lines = await createContacts(run).search({ query: 'Ada "A"' });
+
+    expect(lines).toEqual([
+      `- Ada Lovelace | phones: +54 9 11 5555 0100, 555-0101 | emails: ada@example.com | id: ${ID}`,
+      "- Ada Byron | id: OTHER:ABPerson",
+    ]);
+
+    expect(languages).toEqual(["JavaScript"]);
+    expect(scripts[0]).toContain('MatchingName("Ada \\"A\\"")');
+  });
+});

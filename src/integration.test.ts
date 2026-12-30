@@ -887,6 +887,22 @@ end tell`);
 });
 
 describeIntegration("contacts tools", () => {
+  test("contacts_search finds a contact by name", async () => {
+    const handlers = buildHandlers();
+    const firstName = uniqueName("contact");
+    const phone = "+54 9 11 5555 0100";
+    const input = { firstName, phones: [phone], address: {} };
+    const reply = await call(handlers, "contacts_create", input);
+    const id = createdId(reply, /[^\s)]+/);
+
+    const found = await call(handlers, "contacts_search", { query: firstName });
+    await takeContact(id);
+    const gone = await call(handlers, "contacts_search", { query: firstName });
+
+    expect(found).toBe(`- ${firstName} | phones: ${phone} | id: ${id}`);
+    expect(gone).toBe("No contacts found.");
+  }, 120_000);
+
   test("contacts_create saves the name, phones, emails and address", async () => {
     const input = {
       firstName: uniqueName("contact"),

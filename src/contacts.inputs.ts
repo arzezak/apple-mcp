@@ -19,4 +19,9 @@ export const createContactInput = z.object({
   address: addressSchema.optional().describe("Postal address"),
 });
 
+export const searchContactsInput = z.object({
+  query: z.string().min(1).describe("Name to search for"),
+});
+
 export type CreateContactInput = z.input<typeof createContactInput>;
+export type SearchContactsInput = z.input<typeof searchContactsInput>;
