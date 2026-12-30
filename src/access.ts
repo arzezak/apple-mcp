@@ -1,8 +1,6 @@
 type AccessCalls = { status: string; request: string; denied: string };
 
 // The bridge returns the authorization status as a string, hence Number().
-// The access request's completion callback never fires under osascript, so
-// the status is polled.
 export function accessStatements({
   status,
   request,
